@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/17"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.template.MainController"
+            style="-fx-background-color: #eef5fb;">
+
+    <top>
+
+        <VBox spacing="5"
+              style="-fx-background-color: #4a90e2;
+                     -fx-padding: 20;">
+
+            <Label text="Sistema de Gestão de Membros"
+                   style="-fx-font-size: 26;
+                          -fx-font-weight: bold;
+                          -fx-text-fill: white;"/>
+
+            <Label text="Comunidade Recado"
+                   style="-fx-font-size: 14;
+                          -fx-text-fill: white;"/>
+
+        </VBox>
+
+    </top>
+
+    <center>
+
+        <VBox spacing="15"
+              style="-fx-padding: 20;">
+
+            <HBox spacing="10">
+
+                <TextField fx:id="txtPesquisa"
+                           promptText="Pesquisar membro pelo nome..."
+                           prefWidth="350"/>
+
+                <Label fx:id="lblTotal"
+                       text="Total de membros: 0"
+                       style="-fx-font-weight: bold;"/>
+
+            </HBox>
+
+            <VBox spacing="10"
+                  style="-fx-background-color: white;
+                         -fx-padding: 20;
+                         -fx-background-radius: 10;">
+
+                <Label text="Cadastro de Membro"
+                       style="-fx-font-size: 18;
+                              -fx-font-weight: bold;"/>
+
+                <GridPane hgap="15"
+                          vgap="12">
+
+                    <Label text="Nome:"
+                           GridPane.rowIndex="0"
+                           GridPane.columnIndex="0"/>
+
+                    <TextField fx:id="txtNome"
+                               promptText="Nome completo"
+                               GridPane.rowIndex="0"
+                               GridPane.columnIndex="1"/>
+
+                    <Label text="Etapa Formativa:"
+                           GridPane.rowIndex="1"
+                           GridPane.columnIndex="0"/>
+
+                    <ComboBox fx:id="cmbEtapa"
+                              prefWidth="250"
+                              GridPane.rowIndex="1"
+                              GridPane.columnIndex="1"/>
+
+                    <Label text="Ano da Etapa:"
+                           GridPane.rowIndex="2"
+                           GridPane.columnIndex="0"/>
+
+                    <TextField fx:id="txtAno"
+                               promptText="0, 1 ou 2"
+                               GridPane.rowIndex="2"
+                               GridPane.columnIndex="1"/>
+
+                    <Label text="Casa de Missão:"
+                           GridPane.rowIndex="0"
+                           GridPane.columnIndex="2"/>
+
+                    <ComboBox fx:id="cmbCasaMissao"
+                              prefWidth="250"
+                              GridPane.rowIndex="0"
+                              GridPane.columnIndex="3"/>
+
+                    <Label text="Cidade:"
+                           GridPane.rowIndex="1"
+                           GridPane.columnIndex="2"/>
+
+                    <TextField fx:id="txtCidade"
+                               promptText="Cidade"
+                               GridPane.rowIndex="1"
+                               GridPane.columnIndex="3"/>
+
+                    <Label text="Ministério:"
+                           GridPane.rowIndex="2"
+                           GridPane.columnIndex="2"/>
+
+                    <TextField fx:id="txtMinisterio"
+                               promptText="Ex: Música"
+                               GridPane.rowIndex="2"
+                               GridPane.columnIndex="3"/>
+
+                </GridPane>
+
+                <HBox spacing="10">
+
+                    <Button text="Cadastrar"
+                            onAction="#cadastrarMembro"/>
+
+                    <Button text="Atualizar"
+                            onAction="#atualizarMembro"/>
+
+                    <Button text="Excluir"
+                            onAction="#excluirMembro"/>
+
+                    <Button text="Limpar"
+                            onAction="#limparCampos"/>
+
+                </HBox>
+
+                <Label fx:id="lblMensagem"
+                       style="-fx-font-weight: bold;
+                              -fx-text-fill: #2c3e50;"/>
+
+            </VBox>
+
+            <TableView fx:id="tableMembros"
+                       prefHeight="350">
+
+                <columns>
+
+                    <TableColumn fx:id="colId"
+                                 text="ID"
+                                 prefWidth="60"/>
+
+                    <TableColumn fx:id="colNome"
+                                 text="Nome"
+                                 prefWidth="180"/>
+
+                    <TableColumn fx:id="colEtapa"
+                                 text="Etapa"
+                                 prefWidth="120"/>
+
+                    <TableColumn fx:id="colAno"
+                                 text="Ano"
+                                 prefWidth="70"/>
+
+                    <TableColumn fx:id="colCasaMissao"
+                                 text="Casa"
+                                 prefWidth="120"/>
+
+                    <TableColumn fx:id="colCidade"
+                                 text="Cidade"
+                                 prefWidth="150"/>
+
+                    <TableColumn fx:id="colMinisterio"
+                                 text="Ministério"
+                                 prefWidth="150"/>
+
+                </columns>
+
+            </TableView>
+
+        </VBox>
+
+    </center>
+
+</BorderPane>
