@@ -1,6 +1,6 @@
-package com.template.dao;
+package com.template.model.dao;
 
-import com.template.dto.MembrosDTO;
+import com.template.model.dto.MembrosDTO;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -15,7 +15,7 @@ public class MembrosDAO {
                         "VALUES (?, ?, ?, ?, ?, ?)";
 
         try (
-                Connection conn = Conexao.conectar();
+                Connection conn = ConexaoBD.conectar();
                 PreparedStatement stmt =
                         conn.prepareStatement(sql)
         ) {
@@ -42,7 +42,7 @@ public class MembrosDAO {
         String sql = "SELECT * FROM membros ORDER BY nome";
 
         try (
-                Connection conn = Conexao.conectar();
+                Connection conn = ConexaoBD.conectar();
                 PreparedStatement stmt =
                         conn.prepareStatement(sql);
                 ResultSet rs = stmt.executeQuery()
@@ -93,7 +93,7 @@ public class MembrosDAO {
                         "WHERE id=?";
 
         try (
-                Connection conn = Conexao.conectar();
+                Connection conn = ConexaoBD.conectar();
                 PreparedStatement stmt =
                         conn.prepareStatement(sql)
         ) {
@@ -122,7 +122,7 @@ public class MembrosDAO {
                 "DELETE FROM membros WHERE id=?";
 
         try (
-                Connection conn = Conexao.conectar();
+                Connection conn = ConexaoBD.conectar();
                 PreparedStatement stmt =
                         conn.prepareStatement(sql)
         ) {
@@ -147,7 +147,7 @@ public class MembrosDAO {
                         "ORDER BY nome";
 
         try (
-                Connection conn = Conexao.conectar();
+                Connection conn = ConexaoBD.conectar();
                 PreparedStatement stmt =
                         conn.prepareStatement(sql)
         ) {

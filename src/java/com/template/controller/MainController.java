@@ -1,12 +1,13 @@
-package com.template;
+package com.template.controller;
 
-import com.template.dao.MembrosDAO;
-import com.template.dto.MembrosDTO;
+import javafx.fxml.FXML;
+
+import com.template.model.dao.MembrosDAO;
+import com.template.model.dto.MembrosDTO;
+import com.template.util.DialogUtil;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-
-import javafx.fxml.FXML;
 
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
@@ -180,8 +181,8 @@ public class MainController {
 
         recadoDao.inserir(membro);
 
-        lblMensagem.setText(
-                "✓ Membro cadastrado com sucesso!"
+        DialogUtil.showInfo(
+                "Membro cadastrado com sucesso!"
         );
 
         carregarTabela();
@@ -198,9 +199,7 @@ public class MainController {
 
         if (selecionado == null) {
 
-            lblMensagem.setText(
-                    "Selecione um membro."
-            );
+            DialogUtil.showError("Selecione um membro.");
 
             return;
         }
@@ -230,8 +229,8 @@ public class MainController {
 
         recadoDao.atualizar(selecionado);
 
-        lblMensagem.setText(
-                "✓ Membro atualizado com sucesso!"
+        DialogUtil.showInfo(
+                "Membro atualizado com sucesso!"
         );
 
         carregarTabela();
@@ -254,27 +253,8 @@ public class MainController {
 
             return;
         }
-
-        Alert alerta =
-                new Alert(
-                        Alert.AlertType.CONFIRMATION
-                );
-
-        alerta.setTitle("Confirmação");
-
-        alerta.setHeaderText(
-                "Excluir membro");
-
-        alerta.setContentText(
-                "Deseja realmente excluir este membro?"
-        );
-
-        Optional<ButtonType> resultado =
-                alerta.showAndWait();
-
-        if (resultado.isPresent()
-                && resultado.get()
-                == ButtonType.OK) {
+        if (DialogUtil.showConfirmation(
+                "Deseja realmente excluir este membro?")) {
 
             recadoDao.excluir(
                     selecionado.getId());
@@ -312,7 +292,7 @@ public class MainController {
                 || cmbEtapa.getValue() == null
                 || cmbCasaMissao.getValue() == null) {
 
-            lblMensagem.setText(
+            DialogUtil.showError(
                     "Preencha todos os campos obrigatórios."
             );
 
@@ -328,7 +308,7 @@ public class MainController {
 
             if (ano != 0) {
 
-                lblMensagem.setText(
+                DialogUtil.showError(
                         "Membros Consagrados devem colocar o número 0, pois já concluíram as etapas formativas."
                 );
 

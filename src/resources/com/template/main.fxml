@@ -6,7 +6,7 @@
 
 <BorderPane xmlns="http://javafx.com/javafx/17"
             xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.template.MainController"
+            fx:controller="com.template.controller.MainController"
             style="-fx-background-color: #eef5fb;">
 
     <top>

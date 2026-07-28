@@ -1,4 +1,4 @@
-package com.template.dto;
+package com.template.model.dto;
 
 public class MembrosDTO {
 

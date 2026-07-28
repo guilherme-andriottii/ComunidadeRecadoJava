@@ -1,10 +1,10 @@
-package com.template.dao;
+package com.template.model.dao;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
-public class Conexao {
+public class ConexaoBD {
 
     private static final String URL =
             "jdbc:postgresql://localhost:5432/ComunidadeRecado";
