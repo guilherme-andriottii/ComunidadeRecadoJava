@@ -1,18 +1,20 @@
 package com.template.controller;
 
-import javafx.fxml.FXML;
+import com.template.controller.functions.MembrosComboManager;
+import com.template.controller.functions.MembrosFormManager;
+import com.template.controller.functions.MembrosInputManager;
+import com.template.controller.functions.MembrosPesquisaManager;
+import com.template.controller.functions.MembrosSelectionManager;
+import com.template.controller.functions.MembrosTableManager;
+import com.template.controller.functions.MembrosViewManager;
 
-import com.template.model.dao.MembrosDAO;
 import com.template.model.dto.MembrosDTO;
+import com.template.model.service.MembrosService;
+import com.template.model.validator.MembrosValidator;
 import com.template.util.DialogUtil;
 
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
-
+import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import javafx.scene.control.cell.PropertyValueFactory;
-
-import java.util.Optional;
 
 public class MainController {
 
@@ -67,119 +69,153 @@ public class MainController {
     @FXML
     private TableColumn<MembrosDTO, String> colMinisterio;
 
-    private final MembrosDAO recadoDao =
-            new MembrosDAO();
+
+    private final MembrosService service =
+            new MembrosService();
+
+    private MembrosComboManager comboManager;
+
+    private MembrosFormManager formManager;
+
+    private MembrosInputManager inputManager;
+
+    private MembrosTableManager tableManager;
+
+    private MembrosSelectionManager selectionManager;
+
+    private MembrosPesquisaManager pesquisaManager;
+
+    private MembrosViewManager viewManager;
+
 
     @FXML
     public void initialize() {
 
-        configurarCombos();
+        inicializarManagers();
 
-        configurarTabela();
+        configurarTela();
 
         carregarTabela();
+    }
+
+
+    private void inicializarManagers() {
+
+        comboManager = new MembrosComboManager(
+                cmbEtapa,
+                cmbCasaMissao
+        );
+
+        formManager = new MembrosFormManager(
+                txtNome,
+                txtAno,
+                txtCidade,
+                txtMinisterio,
+                cmbEtapa,
+                cmbCasaMissao
+        );
+
+        inputManager = new MembrosInputManager(
+                txtAno
+        );
+
+        tableManager = new MembrosTableManager(
+                tableMembros,
+                colId,
+                colNome,
+                colEtapa,
+                colAno,
+                colCidade,
+                colCasaMissao,
+                colMinisterio
+        );
+
+        selectionManager =
+                new MembrosSelectionManager(
+                        tableMembros
+                );
+
+        pesquisaManager =
+                new MembrosPesquisaManager(
+                        txtPesquisa,
+                        service
+                );
+
+        viewManager =
+                new MembrosViewManager(
+                        tableManager,
+                        lblTotal
+                );
+    }
+
+
+    private void configurarTela() {
+
+        comboManager.configurar();
+
+        inputManager.configurar();
+
+        tableManager.configurar();
+
+        configurarSelecao();
 
         configurarPesquisa();
-
-        tableMembros.getSelectionModel()
-                .selectedItemProperty()
-                .addListener((obs, old, membro) -> {
-
-                    if (membro != null) {
-
-                        txtNome.setText(
-                                membro.getNome());
-
-                        txtAno.setText(
-                                String.valueOf(
-                                        membro.getAno()));
-
-                        txtCidade.setText(
-                                membro.getCidade());
-
-                        txtMinisterio.setText(
-                                membro.getMinisterio());
-
-                        cmbEtapa.setValue(
-                                membro.getEtapaFormativa());
-
-                        cmbCasaMissao.setValue(
-                                membro.getCasaMissao());
-                    }
-                });
-
-        txtAno.textProperty()
-                .addListener((obs, old, novo) -> {
-
-                    if (!novo.matches("\\d*")) {
-
-                        txtAno.setText(
-                                novo.replaceAll("[^\\d]", "")
-                        );
-                    }
-                });
     }
 
-    private void configurarCombos() {
 
-        cmbEtapa.getItems().addAll(
-                "Vocacional",
-                "Postulantado",
-                "Discipulado",
-                "Consagrado"
-        );
+    private void configurarSelecao() {
 
-        cmbCasaMissao.getItems().addAll(
-                "Fortaleza",
-                "Tatuí",
-                "França"
+        selectionManager.configurar(
+                membro -> formManager.preencherCampos(membro)
         );
     }
 
-    private void configurarTabela() {
 
-        colId.setCellValueFactory(
-                new PropertyValueFactory<>("id"));
+    private void configurarPesquisa() {
 
-        colNome.setCellValueFactory(
-                new PropertyValueFactory<>("nome"));
-
-        colEtapa.setCellValueFactory(
-                new PropertyValueFactory<>("etapaFormativa"));
-
-        colAno.setCellValueFactory(
-                new PropertyValueFactory<>("ano"));
-
-        colCidade.setCellValueFactory(
-                new PropertyValueFactory<>("cidade"));
-
-        colCasaMissao.setCellValueFactory(
-                new PropertyValueFactory<>("casaMissao"));
-
-        colMinisterio.setCellValueFactory(
-                new PropertyValueFactory<>("ministerio"));
+        pesquisaManager.configurar(
+                membros -> viewManager.atualizarTabela(membros)
+        );
     }
+
+
+    private void carregarTabela() {
+
+        viewManager.atualizarTabela(
+                service.listar()
+        );
+    }
+
 
     @FXML
     public void cadastrarMembro() {
 
-        if (!validarCampos()) {
+        MembrosDTO membro;
+
+        try {
+
+            membro = formManager.criarMembro();
+
+        } catch (NumberFormatException e) {
+
+            DialogUtil.showError(
+                    "O ano deve ser preenchido corretamente."
+            );
+
             return;
         }
 
-        MembrosDTO membro =
-                new MembrosDTO(
-                        txtNome.getText(),
-                        cmbEtapa.getValue(),
-                        Integer.parseInt(
-                                txtAno.getText()
-                        ),
-                        txtCidade.getText(),
-                        cmbCasaMissao.getValue(),
-                        txtMinisterio.getText()
-                );
+        String erro =
+                MembrosValidator.validar(membro);
 
-        recadoDao.inserir(membro);
+        if (erro != null) {
+
+            DialogUtil.showError(erro);
+
+            return;
+        }
+
+        service.cadastrar(membro);
 
         DialogUtil.showInfo(
                 "Membro cadastrado com sucesso!"
@@ -190,44 +226,48 @@ public class MainController {
         limparCampos();
     }
 
+
     @FXML
     public void atualizarMembro() {
 
         MembrosDTO selecionado =
-                tableMembros.getSelectionModel()
-                        .getSelectedItem();
+                tableManager.obterSelecionado();
 
         if (selecionado == null) {
 
-            DialogUtil.showError("Selecione um membro.");
+            DialogUtil.showError(
+                    "Selecione um membro."
+            );
 
             return;
         }
 
-        if (!validarCampos()) {
+        try {
+
+            formManager.atualizarMembro(
+                    selecionado
+            );
+
+        } catch (NumberFormatException e) {
+
+            DialogUtil.showError(
+                    "O ano deve ser preenchido corretamente."
+            );
+
             return;
         }
 
-        selecionado.setNome(
-                txtNome.getText());
+        String erro =
+                MembrosValidator.validar(selecionado);
 
-        selecionado.setEtapaFormativa(
-                cmbEtapa.getValue());
+        if (erro != null) {
 
-        selecionado.setAno(
-                Integer.parseInt(
-                        txtAno.getText()));
+            DialogUtil.showError(erro);
 
-        selecionado.setCidade(
-                txtCidade.getText());
+            return;
+        }
 
-        selecionado.setCasaMissao(
-                cmbCasaMissao.getValue());
-
-        selecionado.setMinisterio(
-                txtMinisterio.getText());
-
-        recadoDao.atualizar(selecionado);
+        service.atualizar(selecionado);
 
         DialogUtil.showInfo(
                 "Membro atualizado com sucesso!"
@@ -238,128 +278,50 @@ public class MainController {
         limparCampos();
     }
 
+
     @FXML
     public void excluirMembro() {
 
         MembrosDTO selecionado =
-                tableMembros.getSelectionModel()
-                        .getSelectedItem();
+                tableManager.obterSelecionado();
 
         if (selecionado == null) {
 
-            lblMensagem.setText(
+            DialogUtil.showError(
                     "Selecione um membro."
             );
 
             return;
         }
-        if (DialogUtil.showConfirmation(
-                "Deseja realmente excluir este membro?")) {
 
-            recadoDao.excluir(
-                    selecionado.getId());
+        boolean confirmou =
+                DialogUtil.showConfirmation(
+                        "Deseja realmente excluir este membro?"
+                );
 
-            lblMensagem.setText(
-                    "✓ Membro excluído com sucesso!"
-            );
-
-            carregarTabela();
-
-            limparCampos();
+        if (!confirmou) {
+            return;
         }
+
+        service.excluir(
+                selecionado.getId()
+        );
+
+        DialogUtil.showInfo(
+                "Membro excluído com sucesso!"
+        );
+
+        carregarTabela();
+
+        limparCampos();
     }
+
 
     @FXML
     public void limparCampos() {
 
-        txtNome.clear();
-        txtAno.clear();
-        txtCidade.clear();
-        txtMinisterio.clear();
+        formManager.limparCampos();
 
-        cmbEtapa.setValue(null);
-        cmbCasaMissao.setValue(null);
-
-        tableMembros.getSelectionModel()
-                .clearSelection();
-    }
-
-    private boolean validarCampos() {
-
-        if (txtNome.getText().isBlank()
-                || txtAno.getText().isBlank()
-                || txtCidade.getText().isBlank()
-                || cmbEtapa.getValue() == null
-                || cmbCasaMissao.getValue() == null) {
-
-            DialogUtil.showError(
-                    "Preencha todos os campos obrigatórios."
-            );
-
-            return false;
-        }
-
-        if (cmbEtapa.getValue()
-                .equals("Consagrado")) {
-
-            int ano =
-                    Integer.parseInt(
-                            txtAno.getText());
-
-            if (ano != 0) {
-
-                DialogUtil.showError(
-                        "Membros Consagrados devem colocar o número 0, pois já concluíram as etapas formativas."
-                );
-
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    private void configurarPesquisa() {
-
-        txtPesquisa.textProperty()
-                .addListener((obs, antigo, novo) -> {
-
-                    ObservableList<MembrosDTO> lista =
-                            FXCollections.observableArrayList(
-                                    recadoDao.pesquisarPorNome(
-                                            novo
-                                    )
-                            );
-
-                    tableMembros.setItems(lista);
-
-                    atualizarContador(
-                            lista.size()
-                    );
-                });
-    }
-
-    private void carregarTabela() {
-
-        ObservableList<MembrosDTO> lista =
-                FXCollections.observableArrayList(
-                        recadoDao.listar()
-                );
-
-        tableMembros.setItems(lista);
-
-        atualizarContador(
-                lista.size()
-        );
-    }
-
-    private void atualizarContador(
-            int total
-    ) {
-
-        lblTotal.setText(
-                "Total de membros cadastrados: "
-                        + total
-        );
+        viewManager.limparSelecao();
     }
 }

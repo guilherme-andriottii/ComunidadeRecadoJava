@@ -51,7 +51,7 @@
                          -fx-background-radius: 10;">
 
                 <Label text="Cadastro de Membro"
-                       style="-fx-font-size: 18;
+                       style="-fx-font-size: 19;
                               -fx-font-weight: bold;"/>
 
                 <GridPane hgap="15"
