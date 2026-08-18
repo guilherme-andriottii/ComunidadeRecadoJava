@@ -1,18 +1,19 @@
 package com.template.controller;
 
-import javafx.fxml.FXML;
-
 import com.template.model.dao.MembrosDAO;
 import com.template.model.dto.MembrosDTO;
+import com.template.model.validador.MembrosValidator;
 import com.template.util.DialogUtil;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-
-import javafx.scene.control.*;
+import javafx.fxml.FXML;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
-
-import java.util.Optional;
 
 public class MainController {
 
@@ -67,8 +68,7 @@ public class MainController {
     @FXML
     private TableColumn<MembrosDTO, String> colMinisterio;
 
-    private final MembrosDAO recadoDao =
-            new MembrosDAO();
+    private final MembrosDAO recadoDao = new MembrosDAO();
 
     @FXML
     public void initialize() {
@@ -88,23 +88,30 @@ public class MainController {
                     if (membro != null) {
 
                         txtNome.setText(
-                                membro.getNome());
+                                membro.getNome()
+                        );
 
                         txtAno.setText(
                                 String.valueOf(
-                                        membro.getAno()));
+                                        membro.getAno()
+                                )
+                        );
 
                         txtCidade.setText(
-                                membro.getCidade());
+                                membro.getCidade()
+                        );
 
                         txtMinisterio.setText(
-                                membro.getMinisterio());
+                                membro.getMinisterio()
+                        );
 
                         cmbEtapa.setValue(
-                                membro.getEtapaFormativa());
+                                membro.getEtapaFormativa()
+                        );
 
                         cmbCasaMissao.setValue(
-                                membro.getCasaMissao());
+                                membro.getCasaMissao()
+                        );
                     }
                 });
 
@@ -139,45 +146,62 @@ public class MainController {
     private void configurarTabela() {
 
         colId.setCellValueFactory(
-                new PropertyValueFactory<>("id"));
+                new PropertyValueFactory<>("id")
+        );
 
         colNome.setCellValueFactory(
-                new PropertyValueFactory<>("nome"));
+                new PropertyValueFactory<>("nome")
+        );
 
         colEtapa.setCellValueFactory(
-                new PropertyValueFactory<>("etapaFormativa"));
+                new PropertyValueFactory<>("etapaFormativa")
+        );
 
         colAno.setCellValueFactory(
-                new PropertyValueFactory<>("ano"));
+                new PropertyValueFactory<>("ano")
+        );
 
         colCidade.setCellValueFactory(
-                new PropertyValueFactory<>("cidade"));
+                new PropertyValueFactory<>("cidade")
+        );
 
         colCasaMissao.setCellValueFactory(
-                new PropertyValueFactory<>("casaMissao"));
+                new PropertyValueFactory<>("casaMissao")
+        );
 
         colMinisterio.setCellValueFactory(
-                new PropertyValueFactory<>("ministerio"));
+                new PropertyValueFactory<>("ministerio")
+        );
     }
 
     @FXML
     public void cadastrarMembro() {
 
-        if (!validarCampos()) {
+        String erro = MembrosValidator.validar(
+                txtNome.getText(),
+                txtAno.getText(),
+                txtCidade.getText(),
+                cmbEtapa.getValue(),
+                cmbCasaMissao.getValue()
+        );
+
+        if (erro != null) {
+
+            DialogUtil.showError(erro);
+
             return;
         }
 
-        MembrosDTO membro =
-                new MembrosDTO(
-                        txtNome.getText(),
-                        cmbEtapa.getValue(),
-                        Integer.parseInt(
-                                txtAno.getText()
-                        ),
-                        txtCidade.getText(),
-                        cmbCasaMissao.getValue(),
-                        txtMinisterio.getText()
-                );
+        MembrosDTO membro = new MembrosDTO(
+                txtNome.getText(),
+                cmbEtapa.getValue(),
+                Integer.parseInt(
+                        txtAno.getText()
+                ),
+                txtCidade.getText(),
+                cmbCasaMissao.getValue(),
+                txtMinisterio.getText()
+        );
 
         recadoDao.inserir(membro);
 
@@ -199,33 +223,53 @@ public class MainController {
 
         if (selecionado == null) {
 
-            DialogUtil.showError("Selecione um membro.");
+            DialogUtil.showError(
+                    "Selecione um membro."
+            );
 
             return;
         }
 
-        if (!validarCampos()) {
+        String erro = MembrosValidator.validar(
+                txtNome.getText(),
+                txtAno.getText(),
+                txtCidade.getText(),
+                cmbEtapa.getValue(),
+                cmbCasaMissao.getValue()
+        );
+
+        if (erro != null) {
+
+            DialogUtil.showError(erro);
+
             return;
         }
 
         selecionado.setNome(
-                txtNome.getText());
+                txtNome.getText()
+        );
 
         selecionado.setEtapaFormativa(
-                cmbEtapa.getValue());
+                cmbEtapa.getValue()
+        );
 
         selecionado.setAno(
                 Integer.parseInt(
-                        txtAno.getText()));
+                        txtAno.getText()
+                )
+        );
 
         selecionado.setCidade(
-                txtCidade.getText());
+                txtCidade.getText()
+        );
 
         selecionado.setCasaMissao(
-                cmbCasaMissao.getValue());
+                cmbCasaMissao.getValue()
+        );
 
         selecionado.setMinisterio(
-                txtMinisterio.getText());
+                txtMinisterio.getText()
+        );
 
         recadoDao.atualizar(selecionado);
 
@@ -253,11 +297,14 @@ public class MainController {
 
             return;
         }
+
         if (DialogUtil.showConfirmation(
-                "Deseja realmente excluir este membro?")) {
+                "Deseja realmente excluir este membro?"
+        )) {
 
             recadoDao.excluir(
-                    selecionado.getId());
+                    selecionado.getId()
+            );
 
             lblMensagem.setText(
                     "✓ Membro excluído com sucesso!"
@@ -273,50 +320,19 @@ public class MainController {
     public void limparCampos() {
 
         txtNome.clear();
+
         txtAno.clear();
+
         txtCidade.clear();
+
         txtMinisterio.clear();
 
         cmbEtapa.setValue(null);
+
         cmbCasaMissao.setValue(null);
 
         tableMembros.getSelectionModel()
                 .clearSelection();
-    }
-
-    private boolean validarCampos() {
-
-        if (txtNome.getText().isBlank()
-                || txtAno.getText().isBlank()
-                || txtCidade.getText().isBlank()
-                || cmbEtapa.getValue() == null
-                || cmbCasaMissao.getValue() == null) {
-
-            DialogUtil.showError(
-                    "Preencha todos os campos obrigatórios."
-            );
-
-            return false;
-        }
-
-        if (cmbEtapa.getValue()
-                .equals("Consagrado")) {
-
-            int ano =
-                    Integer.parseInt(
-                            txtAno.getText());
-
-            if (ano != 0) {
-
-                DialogUtil.showError(
-                        "Membros Consagrados devem colocar o número 0, pois já concluíram as etapas formativas."
-                );
-
-                return false;
-            }
-        }
-
-        return true;
     }
 
     private void configurarPesquisa() {
@@ -353,9 +369,7 @@ public class MainController {
         );
     }
 
-    private void atualizarContador(
-            int total
-    ) {
+    private void atualizarContador(int total) {
 
         lblTotal.setText(
                 "Total de membros cadastrados: "
