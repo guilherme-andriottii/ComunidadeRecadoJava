@@ -4,10 +4,15 @@ public class ValidarCamposObrigatorios
         implements Validator<String> {
 
     private final String nomeCampo;
+    private final String valor;
     private String mensagemErro;
 
-    public ValidarCamposObrigatorios(String nomeCampo) {
+    public ValidarCamposObrigatorios(
+            String nomeCampo,
+            String valor) {
+
         this.nomeCampo = nomeCampo;
+        this.valor = valor;
     }
 
     @Override
@@ -28,7 +33,13 @@ public class ValidarCamposObrigatorios
     }
 
     @Override
-    public String getErrorMessage() {
+    public String getValor() {
+
+        return valor;
+    }
+
+    @Override
+    public String getMensagemErro() {
 
         return mensagemErro;
     }

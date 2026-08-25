@@ -2,6 +2,8 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.*?>
 
 <BorderPane xmlns="http://javafx.com/javafx/17"
@@ -9,31 +11,58 @@
             fx:controller="com.template.controller.MainController"
             style="-fx-background-color: #eef5fb;">
 
+    <!-- ==================== CABEÇALHO ==================== -->
+
     <top>
 
-        <VBox spacing="5"
+        <HBox alignment="CENTER_LEFT"
+              spacing="18"
               style="-fx-background-color: #4a90e2;
-                     -fx-padding: 20;">
+                     -fx-padding: 15 25 15 25;">
 
-            <Label text="Sistema de Gestão de Membros"
-                   style="-fx-font-size: 26;
-                          -fx-font-weight: bold;
-                          -fx-text-fill: white;"/>
+            <!-- LOGO -->
 
-            <Label text="Comunidade Recado"
-                   style="-fx-font-size: 14;
-                          -fx-text-fill: white;"/>
+            <ImageView fitHeight="70"
+                       fitWidth="70"
+                       preserveRatio="true">
 
-        </VBox>
+                <image>
+                    <Image url="@/images/logo-comunidade.png"/>
+                </image>
+
+            </ImageView>
+
+            <!-- TÍTULOS -->
+
+            <VBox spacing="3">
+
+                <Label text="Sistema de Gestão de Membros"
+                       style="-fx-font-size: 26px;
+                              -fx-font-weight: bold;
+                              -fx-text-fill: white;"/>
+
+                <Label text="Comunidade Recado"
+                       style="-fx-font-size: 14px;
+                              -fx-text-fill: white;"/>
+
+            </VBox>
+
+        </HBox>
 
     </top>
+
+
+    <!-- ==================== CONTEÚDO ==================== -->
 
     <center>
 
         <VBox spacing="15"
               style="-fx-padding: 20;">
 
-            <HBox spacing="10">
+            <!-- PESQUISA -->
+
+            <HBox spacing="10"
+                  alignment="CENTER_LEFT">
 
                 <TextField fx:id="txtPesquisa"
                            promptText="Pesquisar membro pelo nome..."
@@ -45,17 +74,26 @@
 
             </HBox>
 
-            <VBox spacing="10"
+
+            <!-- ==================== FORMULÁRIO ==================== -->
+
+            <VBox spacing="15"
                   style="-fx-background-color: white;
                          -fx-padding: 20;
-                         -fx-background-radius: 10;">
+                         -fx-background-radius: 10;
+                         -fx-border-radius: 10;
+                         -fx-border-color: #dce6f0;">
 
                 <Label text="Cadastro de Membro"
-                       style="-fx-font-size: 19;
-                              -fx-font-weight: bold;"/>
+                       style="-fx-font-size: 19px;
+                              -fx-font-weight: bold;
+                              -fx-text-fill: #2c3e50;"/>
+
 
                 <GridPane hgap="15"
                           vgap="12">
+
+                    <!-- NOME -->
 
                     <Label text="Nome:"
                            GridPane.rowIndex="0"
@@ -63,8 +101,12 @@
 
                     <TextField fx:id="txtNome"
                                promptText="Nome completo"
+                               prefWidth="250"
                                GridPane.rowIndex="0"
                                GridPane.columnIndex="1"/>
+
+
+                    <!-- ETAPA -->
 
                     <Label text="Etapa Formativa:"
                            GridPane.rowIndex="1"
@@ -72,8 +114,12 @@
 
                     <ComboBox fx:id="cmbEtapa"
                               prefWidth="250"
+                              promptText="Selecione a etapa"
                               GridPane.rowIndex="1"
                               GridPane.columnIndex="1"/>
+
+
+                    <!-- ANO -->
 
                     <Label text="Ano da Etapa:"
                            GridPane.rowIndex="2"
@@ -84,14 +130,21 @@
                                GridPane.rowIndex="2"
                                GridPane.columnIndex="1"/>
 
+
+                    <!-- CASA -->
+
                     <Label text="Casa de Missão:"
                            GridPane.rowIndex="0"
                            GridPane.columnIndex="2"/>
 
                     <ComboBox fx:id="cmbCasaMissao"
                               prefWidth="250"
+                              promptText="Selecione a casa"
                               GridPane.rowIndex="0"
                               GridPane.columnIndex="3"/>
+
+
+                    <!-- CIDADE -->
 
                     <Label text="Cidade:"
                            GridPane.rowIndex="1"
@@ -101,6 +154,9 @@
                                promptText="Cidade"
                                GridPane.rowIndex="1"
                                GridPane.columnIndex="3"/>
+
+
+                    <!-- MINISTÉRIO -->
 
                     <Label text="Ministério:"
                            GridPane.rowIndex="2"
@@ -113,27 +169,53 @@
 
                 </GridPane>
 
-                <HBox spacing="10">
+
+                <!-- ==================== BOTÕES ==================== -->
+
+                <HBox spacing="10"
+                      alignment="CENTER_LEFT">
 
                     <Button text="Cadastrar"
-                            onAction="#cadastrarMembro"/>
+                            onAction="#cadastrarMembro"
+                            style="-fx-background-color: #4a90e2;
+                                   -fx-text-fill: white;
+                                   -fx-font-weight: bold;
+                                   -fx-cursor: hand;"/>
 
                     <Button text="Atualizar"
-                            onAction="#atualizarMembro"/>
+                            onAction="#atualizarMembro"
+                            style="-fx-background-color: #5cb85c;
+                                   -fx-text-fill: white;
+                                   -fx-font-weight: bold;
+                                   -fx-cursor: hand;"/>
 
                     <Button text="Excluir"
-                            onAction="#excluirMembro"/>
+                            onAction="#excluirMembro"
+                            style="-fx-background-color: #d9534f;
+                                   -fx-text-fill: white;
+                                   -fx-font-weight: bold;
+                                   -fx-cursor: hand;"/>
 
                     <Button text="Limpar"
-                            onAction="#limparCampos"/>
+                            onAction="#limparCampos"
+                            style="-fx-background-color: #95a5a6;
+                                   -fx-text-fill: white;
+                                   -fx-font-weight: bold;
+                                   -fx-cursor: hand;"/>
 
                 </HBox>
+
+
+                <!-- MENSAGEM -->
 
                 <Label fx:id="lblMensagem"
                        style="-fx-font-weight: bold;
                               -fx-text-fill: #2c3e50;"/>
 
             </VBox>
+
+
+            <!-- ==================== TABELA ==================== -->
 
             <TableView fx:id="tableMembros"
                        prefHeight="350">

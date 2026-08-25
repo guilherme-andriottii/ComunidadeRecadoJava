@@ -4,5 +4,7 @@ public interface Validator<T> {
 
     boolean validar(T valor);
 
-    String getErrorMessage();
+    T getValor();
+
+    String getMensagemErro();
 }
