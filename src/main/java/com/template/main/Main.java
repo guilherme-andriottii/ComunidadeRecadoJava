@@ -1,5 +1,9 @@
 package com.template.main;
 
+import com.template.controller.MainController;
+import com.template.model.validador.IMembrosValidador;
+import com.template.model.validador.MembrosValidador;
+
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -17,11 +21,44 @@ public class Main extends Application {
                         )
                 );
 
+        // Fábrica de Controllers
+        loader.setControllerFactory(
+                tipo -> {
+
+                    if (tipo == MainController.class) {
+
+                        // Criação da implementação concreta
+                        IMembrosValidador validador =
+                                new MembrosValidador();
+
+                        // Injeção da dependência
+                        return new MainController(
+                                validador
+                        );
+                    }
+
+                    try {
+
+                        return tipo
+                                .getDeclaredConstructor()
+                                .newInstance();
+
+                    } catch (Exception e) {
+
+                        throw new RuntimeException(
+                                "Erro ao criar Controller.",
+                                e
+                        );
+                    }
+                }
+        );
+
         Scene scene =
                 new Scene(loader.load());
 
         stage.setTitle(
-                "Comunidade Recado");
+                "Comunidade Recado"
+        );
 
         stage.setScene(scene);
 
@@ -29,6 +66,7 @@ public class Main extends Application {
     }
 
     public static void main(String[] args) {
+
         launch();
     }
 }

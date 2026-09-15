@@ -3,75 +3,68 @@ package com.template.model.validador;
 import java.util.ArrayList;
 import java.util.List;
 
-public class MembrosValidator {
+public class MembrosValidador
+        implements IMembrosValidador {
 
-    public static String validar(
+    @Override
+    public String validar(
             String nome,
             String ano,
             String cidade,
             String etapaFormativa,
             String casaMissao) {
 
-        List<Validator<String>> validadores =
+        List<Validador<String>> validadores =
                 new ArrayList<>();
 
-        // Validação dos campos obrigatórios
-
         validadores.add(
-                new ValidarCamposObrigatorios(
+                new CamposObrigatoriosValidador(
                         "Nome",
                         nome
                 )
         );
 
         validadores.add(
-                new ValidarCamposObrigatorios(
+                new CamposObrigatoriosValidador(
                         "Ano",
                         ano
                 )
         );
 
         validadores.add(
-                new ValidarCamposObrigatorios(
+                new CamposObrigatoriosValidador(
                         "Cidade",
                         cidade
                 )
         );
 
         validadores.add(
-                new ValidarCamposObrigatorios(
+                new CamposObrigatoriosValidador(
                         "Etapa Formativa",
                         etapaFormativa
                 )
         );
 
         validadores.add(
-                new ValidarCamposObrigatorios(
+                new CamposObrigatoriosValidador(
                         "Casa de Missão",
                         casaMissao
                 )
         );
 
-        // Executa os validadores sequencialmente
+        validadores.add(
+                new AnoEtapaValidador(
+                        etapaFormativa,
+                        ano
+                )
+        );
 
-        for (Validator<String> validador : validadores) {
+        for (Validador<String> validador : validadores) {
 
             if (!validador.validar(
                     validador.getValor())) {
 
                 return validador.getMensagemErro();
-            }
-        }
-
-        // Regra específica dos membros Consagrados
-
-        if ("Consagrado".equals(etapaFormativa)) {
-
-            int anoNumero = Integer.parseInt(ano);
-
-            if (anoNumero != 0) {
-
-                return "Membros Consagrados devem colocar o número 0, pois já concluíram as etapas formativas.";
             }
         }
 

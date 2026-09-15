@@ -1,13 +1,14 @@
 package com.template.model.validador;
 
-public class ValidarCamposObrigatorios
-        implements Validator<String> {
+public class CamposObrigatoriosValidador
+        implements Validador<String> {
 
     private final String nomeCampo;
     private final String valor;
+
     private String mensagemErro;
 
-    public ValidarCamposObrigatorios(
+    public CamposObrigatoriosValidador(
             String nomeCampo,
             String valor) {
 
@@ -33,14 +34,14 @@ public class ValidarCamposObrigatorios
     }
 
     @Override
-    public String getValor() {
-
-        return valor;
-    }
-
-    @Override
     public String getMensagemErro() {
 
         return mensagemErro;
+    }
+
+    @Override
+    public String getValor() {
+
+        return valor;
     }
 }

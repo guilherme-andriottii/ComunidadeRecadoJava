@@ -2,7 +2,7 @@ package com.template.controller;
 
 import com.template.model.dao.MembrosDAO;
 import com.template.model.dto.MembrosDTO;
-import com.template.model.validador.MembrosValidator;
+import com.template.model.validador.IMembrosValidador;
 import com.template.util.DialogUtil;
 
 import javafx.collections.FXCollections;
@@ -68,7 +68,17 @@ public class MainController {
     @FXML
     private TableColumn<MembrosDTO, String> colMinisterio;
 
-    private final MembrosDAO recadoDao = new MembrosDAO();
+    private final MembrosDAO recadoDao;
+
+    private final IMembrosValidador membrosValidador;
+
+    public MainController(
+            IMembrosValidador membrosValidador) {
+
+        this.membrosValidador = membrosValidador;
+
+        this.recadoDao = new MembrosDAO();
+    }
 
     @FXML
     public void initialize() {
@@ -121,7 +131,10 @@ public class MainController {
                     if (!novo.matches("\\d*")) {
 
                         txtAno.setText(
-                                novo.replaceAll("[^\\d]", "")
+                                novo.replaceAll(
+                                        "[^\\d]",
+                                        ""
+                                )
                         );
                     }
                 });
@@ -177,13 +190,14 @@ public class MainController {
     @FXML
     public void cadastrarMembro() {
 
-        String erro = MembrosValidator.validar(
-                txtNome.getText(),
-                txtAno.getText(),
-                txtCidade.getText(),
-                cmbEtapa.getValue(),
-                cmbCasaMissao.getValue()
-        );
+        String erro =
+                membrosValidador.validar(
+                        txtNome.getText(),
+                        txtAno.getText(),
+                        txtCidade.getText(),
+                        cmbEtapa.getValue(),
+                        cmbCasaMissao.getValue()
+                );
 
         if (erro != null) {
 
@@ -192,16 +206,17 @@ public class MainController {
             return;
         }
 
-        MembrosDTO membro = new MembrosDTO(
-                txtNome.getText(),
-                cmbEtapa.getValue(),
-                Integer.parseInt(
-                        txtAno.getText()
-                ),
-                txtCidade.getText(),
-                cmbCasaMissao.getValue(),
-                txtMinisterio.getText()
-        );
+        MembrosDTO membro =
+                new MembrosDTO(
+                        txtNome.getText(),
+                        cmbEtapa.getValue(),
+                        Integer.parseInt(
+                                txtAno.getText()
+                        ),
+                        txtCidade.getText(),
+                        cmbCasaMissao.getValue(),
+                        txtMinisterio.getText()
+                );
 
         recadoDao.inserir(membro);
 
@@ -218,7 +233,8 @@ public class MainController {
     public void atualizarMembro() {
 
         MembrosDTO selecionado =
-                tableMembros.getSelectionModel()
+                tableMembros
+                        .getSelectionModel()
                         .getSelectedItem();
 
         if (selecionado == null) {
@@ -230,13 +246,14 @@ public class MainController {
             return;
         }
 
-        String erro = MembrosValidator.validar(
-                txtNome.getText(),
-                txtAno.getText(),
-                txtCidade.getText(),
-                cmbEtapa.getValue(),
-                cmbCasaMissao.getValue()
-        );
+        String erro =
+                membrosValidador.validar(
+                        txtNome.getText(),
+                        txtAno.getText(),
+                        txtCidade.getText(),
+                        cmbEtapa.getValue(),
+                        cmbCasaMissao.getValue()
+                );
 
         if (erro != null) {
 
@@ -286,12 +303,13 @@ public class MainController {
     public void excluirMembro() {
 
         MembrosDTO selecionado =
-                tableMembros.getSelectionModel()
+                tableMembros
+                        .getSelectionModel()
                         .getSelectedItem();
 
         if (selecionado == null) {
 
-            lblMensagem.setText(
+            DialogUtil.showError(
                     "Selecione um membro."
             );
 
@@ -331,7 +349,8 @@ public class MainController {
 
         cmbCasaMissao.setValue(null);
 
-        tableMembros.getSelectionModel()
+        tableMembros
+                .getSelectionModel()
                 .clearSelection();
     }
 
